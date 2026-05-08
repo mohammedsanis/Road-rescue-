@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoadRescue — Emergency Breakdown Assistance</title>
+<meta name="theme-color" content="#1a1a2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --color-bg: #0f0f1a;
+  --color-bg-elevated: #1a1a2e;
+  --color-bg-card: #22223a;
+  --color-bg-card-hover: #2a2a48;
+  --color-text: #e8e8f0;
+  --color-text-secondary: #9898b0;
+  --color-accent: #4a9eff;
+  --color-accent-glow: rgba(74, 158, 255, 0.25);
+  --color-accent-subtle: rgba(74, 158, 255, 0.1);
+  --color-danger: #ff4a6a;
+  --color-danger-glow: rgba(255, 74, 106, 0.3);
+  --color-success: #4aff8a;
+  --color-warning: #ffb84a;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-focus: rgba(74, 158, 255, 0.5);
+  --font-primary: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Mono', 'SF Mono', monospace;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-out);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font-primary);
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100dvh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.view {
+  display: none;
+  min-height: 100dvh;
+  padding: var(--space-lg);
+  padding-bottom: calc(var(--space-lg) + 48px);
+}
+
+.view.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.4s var(--ease-out);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.landing-container { text-align: center; max-width: 400px; width: 100%; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.brand-icon { color: var(--color-accent); display: flex; }
+
+.brand-name {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--color-text), var(--color-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.brand-tagline {
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: var(--space-3xl);
+}
+
+.btn-emergency {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto var(--space-xl);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-emergency-pulse {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--color-danger);
+  opacity: 0.6;
+  animation: pulse 2s var(--ease-out) infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.12); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+.btn-emergency-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #cc2244, #ff4a6a);
+  color: white;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: 0 0 40px var(--color-danger-glow), 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.btn-emergency:hover .btn-emergency-inner {
+  transform: scale(1.05);
+  box-shadow: 0 0 60px var(--color-danger-glow), 0 8px 30px rgba(0,0,0,0.5);
+}
+
+.btn-emergency:active .btn-emergency-inner { transform: scale(0.97); }
+.btn-emergency-icon { width: 48px; height: 48px; }
+.btn-emergency-text { font-size: 1.125rem; font-weight: 600; letter-spacing: 0.02em; }
+.landing-note { color: var(--color-text-secondary); font-size: 0.8125rem; }
+
+.locating-container { text-align: center; max-width: 400px; }
+.locating-spinner { margin-bottom: var(--space-xl); }
+.spinner-arc { transform-origin: center; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.locating-title { font-size: 1.375rem; font-weight: 600; margin-bottom: var(--space-sm); }
+.locating-subtitle { color: var(--color-text-secondary); font-size: 0.9375rem; }
+.location-coords { margin-top: var(--space-lg); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-accent); }
+
+.details-container { max-width: 480px; width: 100%; }
+.details-header { margin-bottom: var(--space-xl); }
+
+.location-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-accent-subtle);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  color: var(--color-accent);
+  margin-bottom: var(--space-md);
+}
+
+.details-title { font-size: 1.5rem; font-weight: 600; }
+
+.issue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.issue-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-md);
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 100px;
+  font-family: var(--font-primary);
+  font-size: 0.8125rem;
+}
+
+.issue-btn:hover { background: var(--color-bg-card-hover); border-color: var(--color-accent); }
+.issue-btn.selected { background: var(--color-accent-subtle); border-color: var(--color-accent); color: var(--color-accent); }
+.issue-icon { font-size: 1.75rem; line-height: 1; }
+.issue-label { font-weight: 500; line-height: 1.2; }
+.details-form { display: flex; flex-direction: column; gap: var(--space-md); }
+
+.input-textarea {
+  width: 100%;
+  padding: var(--space-md);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: var(--font-primary);
+  font-size: 0.9375rem;
+  resize: vertical;
+  transition: border-color var(--transition-fast);
+}
+
+.input-textarea:focus { outline: none; border-color: var(--color-border-focus); }
+.input-textarea::placeholder { color: var(--color-text-secondary); }
+
+.btn-primary {
+  width: 100%;
+  padding: var(--space-md) var(--space-xl);
+  background: var(--color-accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 52px;
+}
+
+.btn-primary:hover:not(:disabled) { background: #5aabff; box-shadow: 0 4px 20px var(--color-accent-glow); }
+.btn-primary:active:not(:disabled) { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.btn-secondary {
+  width: 100%;
+  padding: var(--space-md) var(--space-xl);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 48px;
+}
+
+.btn-secondary:hover { background: var(--color-bg-card-hover); color: var(--color-text); }
+
+.results-container { max-width: 520px; width: 100%; }
+.results-header { margin-bottom: var(--space-xl); }
+.results-title { font-size: 1.375rem; font-weight: 600; margin-bottom: var(--space-xs); }
+.results-subtitle { color: var(--color-text-secondary); font-size: 0.875rem; }
+.mechanics-list { display: flex; flex-direction: column; gap: var(--space-md); margin-bottom: var(--space-xl); }
+
+.mechanic-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+
+.mechanic-card:first-child {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 20px var(--color-accent-glow);
+}
+
+.mechanic-card:first-child .mechanic-rank { background: var(--color-accent); color: white; }
+
+.mechanic-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.mechanic-info { flex: 1; }
+.mechanic-name { font-size: 1.0625rem; font-weight: 600; margin-bottom: 2px; }
+.mechanic-specialty { font-size: 0.8125rem; color: var(--color-text-secondary); }
+
+.mechanic-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-bg-elevated);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.mechanic-stats { display: flex; gap: var(--space-xl); margin-bottom: var(--space-lg); }
+.mechanic-stat { display: flex; flex-direction: column; }
+.mechanic-stat-value { font-size: 1.125rem; font-weight: 600; color: var(--color-accent); }
+.mechanic-stat-label { font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+.mechanic-actions { display: flex; gap: var(--space-sm); }
+
+.mechanic-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 44px;
+  border: none;
+}
+
+.mechanic-btn-call { background: var(--color-success); color: #0a2a14; }
+.mechanic-btn-call:hover { filter: brightness(1.1); }
+.mechanic-btn-directions { background: var(--color-bg-elevated); color: var(--color-text); border: 1px solid var(--color-border); }
+.mechanic-btn-directions:hover { background: var(--color-bg-card-hover); }
+
+.map-container {
+  width: 100%;
+  height: 300px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--space-xl);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.error-container { text-align: center; max-width: 400px; }
+.error-icon { margin-bottom: var(--space-xl); }
+.error-title { font-size: 1.375rem; font-weight: 600; margin-bottom: var(--space-sm); }
+.error-message { color: var(--color-text-secondary); margin-bottom: var(--space-xl); line-height: 1.6; }
+
+.dev-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(0, 0, 0, 0.9);
+  font-size: 0.75rem;
+  z-index: 100;
+  border-top: 1px solid var(--color-border);
+}
+
+.dev-badge {
+  padding: 2px var(--space-sm);
+  background: var(--color-success);
+  color: #0a2a14;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+}
+
+#dev-status { color: var(--color-text-secondary); font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+
+<!-- VIEW 1: Landing -->
+<main id="view-landing" class="view active">
+  <div class="landing-container">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 8v10M12 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">RoadRescue</h1>
+    </div>
+    <p class="brand-tagline">Emergency breakdown assistance.<br>No download. No signup. Just help.</p>
+    <button id="btn-emergency" class="btn-emergency" aria-label="Get emergency help now">
+      <span class="btn-emergency-pulse"></span>
+      <span class="btn-emergency-inner">
+        <svg class="btn-emergency-icon" width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M24 4L6 44h36L24 4z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M24 18v12M24 34v2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="btn-emergency-text">I Need Help</span>
+      </span>
+    </button>
+    <p class="landing-note">Your location will be detected automatically</p>
+  </div>
+</main>
+
+<!-- VIEW 2: Locating -->
+<main id="view-locating" class="view">
+  <div class="locating-container">
+    <div class="locating-spinner">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="34" stroke="var(--color-border)" stroke-width="3" fill="none"/>
+        <circle cx="40" cy="40" r="34" stroke="var(--color-accent)" stroke-width="3" fill="none" stroke-dasharray="70 144" stroke-linecap="round" class="spinner-arc"/>
+      </svg>
+    </div>
+    <h2 class="locating-title">Detecting your location...</h2>
+    <p class="locating-subtitle">Please allow location access if prompted</p>
+    <div id="location-coords" class="location-coords"></div>
+  </div>
+</main>
+
+<!-- VIEW 3: Vehicle Details -->
+<main id="view-details" class="view">
+  <div class="details-container">
+    <div class="details-header">
+      <div class="location-badge" id="location-badge">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M8 1C5.2 1 3 3.2 3 6c0 4 5 9 5 9s5-5 5-9c0-2.8-2.2-5-5-5z" fill="var(--color-accent)"/>
+          <circle cx="8" cy="6" r="2" fill="var(--color-bg)"/>
+        </svg>
+        <span id="location-address">Location detected</span>
+      </div>
+      <h2 class="details-title">What happened?</h2>
+    </div>
+    <div class="issue-grid" id="issue-grid">
+      <button class="issue-btn" data-issue="flat-tyre"><span class="issue-icon">&#x1F6DE;</span><span class="issue-label">Flat Tyre</span></button>
+      <button class="issue-btn" data-issue="battery"><span class="issue-icon">&#x1F50B;</span><span class="issue-label">Dead Battery</span></button>
+      <button class="issue-btn" data-issue="engine"><span class="issue-icon">&#x2699;</span><span class="issue-label">Engine Issue</span></button>
+      <button class="issue-btn" data-issue="fuel"><span class="issue-icon">&#x26FD;</span><span class="issue-label">Out of Fuel</span></button>
+      <button class="issue-btn" data-issue="locked"><span class="issue-icon">&#x1F512;</span><span class="issue-label">Locked Out</span></button>
+      <button class="issue-btn" data-issue="other"><span class="issue-icon">&#x2753;</span><span class="issue-label">Other</span></button>
+    </div>
+    <div class="details-form">
+      <textarea id="extra-details" class="input-textarea" placeholder="Any extra details? (optional)" rows="2"></textarea>
+      <button id="btn-find-mechanics" class="btn-primary" disabled>Find Nearby Mechanics</button>
+    </div>
+  </div>
+</main>
+
+<!-- VIEW 4: Results -->
+<main id="view-results" class="view">
+  <div class="results-container">
+    <div class="results-header">
+      <h2 class="results-title">Nearby Mechanics</h2>
+      <p class="results-subtitle" id="results-subtitle">Sorted by arrival time</p>
+    </div>
+    <div id="mechanics-list" class="mechanics-list"></div>
+    <div id="map-container" class="map-container"></div>
+    <button id="btn-back" class="btn-secondary">Start Over</button>
+  </div>
+</main>
+
+<!-- VIEW 5: Error -->
+<main id="view-error" class="view">
+  <div class="error-container">
+    <div class="error-icon">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="28" stroke="var(--color-danger)" stroke-width="2.5"/>
+        <path d="M22 22l20 20M42 22L22 42" stroke="var(--color-danger)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2 class="error-title" id="error-title">Something went wrong</h2>
+    <p class="error-message" id="error-message">We couldn't detect your location.</p>
+    <button id="btn-retry" class="btn-primary">Try Again</button>
+  </div>
+</main>
+
+<!-- Dev Bar -->
+<div id="dev-bar" class="dev-bar">
+  <span class="dev-badge">LIVE</span>
+  <span id="dev-status">Connecting to Firebase...</span>
+</div>
+
+<!-- ============================================
+     EXTERNAL SDKs
+     
+     WHY COMPAT VERSIONS?
+     Firebase offers two SDK styles: modular (tree-shakeable, import/export)
+     and compat (traditional global namespace). For a single HTML file without
+     a bundler like webpack, compat is the right choice — it attaches
+     firebase.database() to the global scope so we can use it in plain
+     <script> tags. The modular SDK requires a bundler.
+     
+     WHY THESE SPECIFIC VERSIONS?
+     10.12.0 is a recent stable release. Firebase compat SDKs are
+     backwards-compatible, so any 10.x will work.
+     ============================================ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<!-- Google Maps — the callback=initMap parameter tells the SDK to call
+     our initMap() function once it's loaded. The libraries=places parameter
+     loads the Places library (needed for some geocoding features). -->
+<script>
+  function initMap() {
+    console.log('[Maps] Google Maps SDK loaded');
+    window._mapsReady = true;
+  }
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC7thf8lew_GqXiP4Cj3UzK4rQbrkh7Ho8&callback=initMap&libraries=places" async defer></script>
+
+<script>
+/* ============================================
+   CONFIGURATION
+   ============================================ */
+const CONFIG = {
+  USE_MOCKS: false,  // LIVE MODE — real APIs
+
+  FIREBASE: {
+    apiKey: "AIzaSyCK6PJxdaAEjrsB6d0BBzY47dGG3JYaE1c",
+    authDomain: "road-rescue-fa640.firebaseapp.com",
+    databaseURL: "https://road-rescue-fa640-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "road-rescue-fa640",
+    storageBucket: "road-rescue-fa640.firebasestorage.app",
+    messagingSenderId: "879430647118",
+    appId: "1:879430647118:web:98a9b23a5ac07da43f321f"
+  },
+
+  MAX_MECHANIC_DISTANCE_KM: 30,
+  MAX_RESULTS: 10,
+  GEOLOCATION_TIMEOUT_MS: 15000
+};
+
+/* ============================================
+   FIREBASE INITIALIZATION
+   
+   firebase.initializeApp() creates the connection to your Firebase project.
+   firebase.database() returns a reference to the Realtime Database.
+   From this point, any call to db.ref('path') reads/writes that path
+   in your cloud database.
+   ============================================ */
+const firebaseApp = firebase.initializeApp(CONFIG.FIREBASE);
+const db = firebase.database();
+console.log('[Firebase] Initialized for project:', CONFIG.FIREBASE.projectId);
+
+/* ============================================
+   LOCATION SERVICE — Real Geolocation API
+   ============================================ */
+const LocationService = {
+  getCurrentPosition() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error('Your browser doesn\'t support location services.'));
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          resolve({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+            accuracy: Math.round(position.coords.accuracy),
+            timestamp: position.timestamp
+          });
+        },
+        (error) => {
+          const messages = {
+            1: 'Location access was denied. Please enable location services in your browser settings and try again.',
+            2: 'Your location could not be determined. Please check that GPS is enabled.',
+            3: 'Location request timed out. This sometimes happens indoors — please try again.'
+          };
+          reject(new Error(messages[error.code] || 'Unknown location error'));
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: CONFIG.GEOLOCATION_TIMEOUT_MS,
+          maximumAge: 0
+        }
+      );
+    });
+  }
+};
+
+/* ============================================
+   FIREBASE SERVICE — Real Database Operations
+   
+   KEY CONCEPT: db.ref('mechanics').on('value', callback)
+   
+   This sets up a PERSISTENT LISTENER via WebSocket.
+   Unlike a REST API where you fetch once:
+   - on('value') fires immediately with current data
+   - Then fires AGAIN every time ANY mechanic data changes
+   - The WebSocket stays open — no polling, no repeated requests
+   - Latency is ~50-200ms for updates
+   
+   We use .once('value') instead of .on('value') here because
+   we only need the mechanic list at the moment of the request,
+   not continuous updates. For live tracking (future feature),
+   you'd switch to .on('value').
+   ============================================ */
+const FirebaseService = {
+  getMechanics(callback) {
+    const mechanicsRef = db.ref('mechanics');
+
+    mechanicsRef.once('value')
+      .then((snapshot) => {
+        const mechanics = [];
+        snapshot.forEach((child) => {
+          const data = child.val();
+          if (data.available !== false) {
+            mechanics.push({
+              id: child.key,
+              name: data.name || 'Unknown Mechanic',
+              lat: data.lat,
+              lng: data.lng,
+              phone: data.phone || '',
+              specialties: data.specialties || [],
+              rating: data.rating || null,
+              available: true
+            });
+          }
+        });
+        console.log('[Firebase] Loaded', mechanics.length, 'mechanics');
+        callback(mechanics);
+      })
+      .catch((error) => {
+        console.error('[Firebase] Error reading mechanics:', error);
+        callback([]);
+      });
+  },
+
+  submitRequest(location, issue, details) {
+    const requestRef = db.ref('requests').push();
+    return requestRef.set({
+      lat: location.lat,
+      lng: location.lng,
+      accuracy: location.accuracy,
+      issue: issue,
+      details: details || '',
+      timestamp: firebase.database.ServerValue.TIMESTAMP,
+      status: 'pending'
+    }).then(() => {
+      console.log('[Firebase] Request saved:', requestRef.key);
+      return { id: requestRef.key };
+    });
+  }
+};
+
+/* ============================================
+   MAPS SERVICE — Real Google Maps APIs
+   
+   THREE APIs IN USE:
+   
+   1. Distance Matrix API — calculates driving distance + time
+      between the user and each mechanic. This is the core of the
+      "find nearest" feature. It accounts for real roads, traffic,
+      one-way streets, bridges, etc.
+   
+   2. Geocoding API (reverse) — converts GPS coordinates to a
+      human-readable address like "123 High Street, London E15"
+   
+   3. Maps JavaScript API — renders the interactive map with pins
+      for the driver and each mechanic
+   ============================================ */
+const MapsService = {
+
+  async getDistances(origin, mechanics) {
+    // Wait for Google Maps SDK to be ready
+    await this._waitForMaps();
+
+    return new Promise((resolve, reject) => {
+      const service = new google.maps.DistanceMatrixService();
+
+      const destinations = mechanics.map(m =>
+        new google.maps.LatLng(m.lat, m.lng)
+      );
+
+      service.getDistanceMatrix(
+        {
+          origins: [new google.maps.LatLng(origin.lat, origin.lng)],
+          destinations: destinations,
+          travelMode: google.maps.TravelMode.DRIVING,
+          unitSystem: google.maps.UnitSystem.METRIC,
+        },
+        (response, status) => {
+          if (status !== 'OK') {
+            console.error('[Maps] Distance Matrix error:', status);
+            // Fallback to Haversine if API fails
+            resolve(this._haversineFallback(origin, mechanics));
+            return;
+          }
+
+          const results = response.rows[0].elements.map((el, i) => {
+            if (el.status !== 'OK') {
+              // This mechanic's route couldn't be calculated
+              const d = this._haversine(origin.lat, origin.lng, mechanics[i].lat, mechanics[i].lng) * 1.3;
+              return {
+                ...mechanics[i],
+                distance: d.toFixed(1) + ' km',
+                distanceValue: Math.round(d * 1000),
+                duration: Math.round((d / 25) * 60) + ' min',
+                durationValue: Math.round((d / 25) * 3600),
+                isEstimate: true
+              };
+            }
+
+            return {
+              ...mechanics[i],
+              distance: el.distance.text,
+              distanceValue: el.distance.value,
+              duration: el.duration.text,
+              durationValue: el.duration.value,
+              isEstimate: false
+            };
+          });
+
+          // Sort by actual driving time — the core value of using
+          // Distance Matrix over Haversine
+          results.sort((a, b) => a.durationValue - b.durationValue);
+
+          console.log('[Maps] Distances calculated. Nearest:', results[0]?.name, results[0]?.duration);
+          resolve(results);
+        }
+      );
+    });
+  },
+
+  async reverseGeocode(lat, lng) {
+    await this._waitForMaps();
+
+    return new Promise((resolve) => {
+      const geocoder = new google.maps.Geocoder();
+      geocoder.geocode(
+        { location: { lat, lng } },
+        (results, status) => {
+          if (status === 'OK' && results[0]) {
+            // Use the first result — it's the most specific address
+            console.log('[Maps] Geocoded to:', results[0].formatted_address);
+            resolve(results[0].formatted_address);
+          } else {
+            // Fallback: show raw coordinates
+            resolve(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+          }
+        }
+      );
+    });
+  },
+
+  /**
+   * Render a Google Map with pins for driver + mechanics.
+   * 
+   * WHY CUSTOM STYLING?
+   * The default Google Map has a white/light theme that clashes with
+   * our dark UI. We apply a dark style to match. The AdvancedMarkerElement
+   * isn't available without a Map ID, so we use classic Markers with
+   * custom colors.
+   */
+  renderMap(containerId, userLocation, mechanics) {
+    if (!window._mapsReady) return;
+
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    // Dark map style to match our UI
+    const darkStyle = [
+      { elementType: 'geometry', stylers: [{ color: '#1a1a2e' }] },
+      { elementType: 'labels.text.stroke', stylers: [{ color: '#1a1a2e' }] },
+      { elementType: 'labels.text.fill', stylers: [{ color: '#9898b0' }] },
+      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#2a2a48' }] },
+      { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#6868880' }] },
+      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0f0f1a' }] },
+      { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+      { featureType: 'transit', stylers: [{ visibility: 'off' }] }
+    ];
+
+    const map = new google.maps.Map(container, {
+      center: { lat: userLocation.lat, lng: userLocation.lng },
+      zoom: 13,
+      styles: darkStyle,
+      disableDefaultUI: true,
+      zoomControl: true,
+      mapTypeControl: false,
+      streetViewControl: false,
+      fullscreenControl: false
+    });
+
+    // Driver marker — red pin
+    new google.maps.Marker({
+      position: { lat: userLocation.lat, lng: userLocation.lng },
+      map: map,
+      title: 'Your location',
+      icon: {
+        url: 'data:image/svg+xml,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="36" viewBox="0 0 24 36">' +
+          '<path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 24 12 24s12-15 12-24C24 5.4 18.6 0 12 0z" fill="#ff4a6a"/>' +
+          '<circle cx="12" cy="12" r="5" fill="white"/></svg>'
+        ),
+        scaledSize: new google.maps.Size(28, 42),
+        anchor: new google.maps.Point(14, 42)
+      },
+      zIndex: 100
+    });
+
+    // Mechanic markers — blue pins with rank numbers
+    const bounds = new google.maps.LatLngBounds();
+    bounds.extend({ lat: userLocation.lat, lng: userLocation.lng });
+
+    mechanics.forEach((m, i) => {
+      bounds.extend({ lat: m.lat, lng: m.lng });
+
+      const marker = new google.maps.Marker({
+        position: { lat: m.lat, lng: m.lng },
+        map: map,
+        title: m.name,
+        label: {
+          text: String(i + 1),
+          color: 'white',
+          fontSize: '11px',
+          fontWeight: '600'
+        },
+        icon: {
+          url: 'data:image/svg+xml,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="36" viewBox="0 0 24 36">' +
+            '<path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 24 12 24s12-15 12-24C24 5.4 18.6 0 12 0z" fill="#4a9eff"/>' +
+            '</svg>'
+          ),
+          scaledSize: new google.maps.Size(28, 42),
+          anchor: new google.maps.Point(14, 42),
+          labelOrigin: new google.maps.Point(12, 12)
+        }
+      });
+
+      // Info window on click
+      const infoWindow = new google.maps.InfoWindow({
+        content: `<div style="color:#222;font-family:sans-serif;font-size:13px;padding:2px 4px;">
+          <strong>${m.name}</strong><br>
+          ${m.distance} · ${m.duration}<br>
+          <a href="tel:${(m.phone||'').replace(/\s/g,'')}" style="color:#4a9eff;">Call</a>
+        </div>`
+      });
+
+      marker.addListener('click', () => {
+        infoWindow.open(map, marker);
+      });
+    });
+
+    // Fit map to show all markers
+    map.fitBounds(bounds, { padding: 40 });
+  },
+
+  // ---- Fallback & Utilities ----
+
+  _waitForMaps() {
+    return new Promise((resolve) => {
+      if (window._mapsReady) { resolve(); return; }
+      const check = setInterval(() => {
+        if (window._mapsReady) { clearInterval(check); resolve(); }
+      }, 100);
+      // Timeout after 10s
+      setTimeout(() => { clearInterval(check); resolve(); }, 10000);
+    });
+  },
+
+  _haversineFallback(origin, mechanics) {
+    console.warn('[Maps] Using Haversine fallback');
+    return mechanics.map(m => {
+      const d = this._haversine(origin.lat, origin.lng, m.lat, m.lng) * 1.3;
+      const mins = Math.round((d / 25) * 60);
+      return {
+        ...m,
+        distance: d < 1 ? `${Math.round(d * 1000)}m` : `${d.toFixed(1)} km`,
+        distanceValue: Math.round(d * 1000),
+        duration: mins < 1 ? '< 1 min' : `${mins} min`,
+        durationValue: mins * 60,
+        isEstimate: true
+      };
+    }).sort((a, b) => a.durationValue - b.durationValue);
+  },
+
+  _haversine(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+};
+
+/* ============================================
+   APP CONTROLLER
+   ============================================ */
+const App = {
+  state: {
+    currentView: 'landing',
+    userLocation: null,
+    selectedIssue: null,
+    mechanics: [],
+    sortedMechanics: []
+  },
+
+  init() {
+    this.bindEvents();
+    this.showView('landing');
+
+    // Verify Firebase connection
+    db.ref('.info/connected').on('value', (snap) => {
+      if (snap.val() === true) {
+        this.updateDevBar('Firebase connected · Maps ' + (window._mapsReady ? 'ready' : 'loading...'));
+      } else {
+        this.updateDevBar('Firebase disconnected');
+      }
+    });
+  },
+
+  bindEvents() {
+    document.getElementById('btn-emergency').addEventListener('click', () => this.startEmergencyFlow());
+    document.getElementById('issue-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('.issue-btn');
+      if (btn) this.selectIssue(btn);
+    });
+    document.getElementById('btn-find-mechanics').addEventListener('click', () => this.findMechanics());
+    document.getElementById('btn-retry').addEventListener('click', () => this.startEmergencyFlow());
+    document.getElementById('btn-back').addEventListener('click', () => this.reset());
+  },
+
+  showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const view = document.getElementById(`view-${name}`);
+    if (view) { view.classList.add('active'); this.state.currentView = name; }
+  },
+
+  async startEmergencyFlow() {
+    this.showView('locating');
+
+    try {
+      const location = await LocationService.getCurrentPosition();
+      this.state.userLocation = location;
+
+      document.getElementById('location-coords').textContent =
+        `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)} (±${location.accuracy}m)`;
+
+      this.updateDevBar(`GPS: ${location.lat.toFixed(4)}, ${location.lng.toFixed(4)} · ±${location.accuracy}m`);
+
+      // Reverse geocode to readable address
+      const address = await MapsService.reverseGeocode(location.lat, location.lng);
+      document.getElementById('location-address').textContent = address;
+
+      await new Promise(r => setTimeout(r, 600));
+      this.showView('details');
+
+    } catch (error) {
+      console.error('[App] Location error:', error);
+      this.showError('Location Unavailable', error.message);
+    }
+  },
+
+  selectIssue(btn) {
+    const issue = btn.dataset.issue;
+    document.querySelectorAll('.issue-btn').forEach(b => b.classList.remove('selected'));
+    if (this.state.selectedIssue === issue) {
+      this.state.selectedIssue = null;
+    } else {
+      btn.classList.add('selected');
+      this.state.selectedIssue = issue;
+    }
+    document.getElementById('btn-find-mechanics').disabled = !this.state.selectedIssue;
+  },
+
+  async findMechanics() {
+    const btn = document.getElementById('btn-find-mechanics');
+    btn.disabled = true;
+    btn.textContent = 'Searching...';
+
+    try {
+      // Step 1: Get mechanics from Firebase
+      const mechanics = await new Promise((resolve) => {
+        FirebaseService.getMechanics(resolve);
+      });
+
+      if (mechanics.length === 0) {
+        this.showError('No Mechanics Found',
+          'No mechanics are registered in the database yet. Please add mechanic data to your Firebase Realtime Database.');
+        btn.disabled = false;
+        btn.textContent = 'Find Nearby Mechanics';
+        return;
+      }
+
+      // Step 2: Store the request in Firebase
+      const details = document.getElementById('extra-details').value;
+      await FirebaseService.submitRequest(
+        this.state.userLocation,
+        this.state.selectedIssue,
+        details
+      );
+
+      // Step 3: Calculate real driving distances
+      const sorted = await MapsService.getDistances(this.state.userLocation, mechanics);
+
+      // Step 4: Filter by max distance
+      this.state.sortedMechanics = sorted.filter(
+        m => m.distanceValue <= CONFIG.MAX_MECHANIC_DISTANCE_KM * 1000
+      );
+
+      // Step 5: Render results and map
+      this.renderMechanics();
+      this.showView('results');
+
+      // Step 6: Render Google Map with pins
+      MapsService.renderMap('map-container', this.state.userLocation, this.state.sortedMechanics);
+
+      const mode = this.state.sortedMechanics[0]?.isEstimate ? 'Haversine fallback' : 'Distance Matrix';
+      this.updateDevBar(`${this.state.sortedMechanics.length} mechanics · ${mode}`);
+
+    } catch (error) {
+      console.error('[App] Search error:', error);
+      this.showError('Search Failed', 'Could not find nearby mechanics. Check console for details.');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Find Nearby Mechanics';
+  },
+
+  renderMechanics() {
+    const list = document.getElementById('mechanics-list');
+    const sub = document.getElementById('results-subtitle');
+
+    if (this.state.sortedMechanics.length === 0) {
+      list.innerHTML = '<div class="mechanic-card"><p style="color:var(--color-text-secondary);text-align:center;">No mechanics found within ' + CONFIG.MAX_MECHANIC_DISTANCE_KM + 'km.</p></div>';
+      sub.textContent = 'No results found';
+      return;
+    }
+
+    sub.textContent = this.state.sortedMechanics.length + ' found · sorted by arrival time';
+
+    const labels = { 'flat-tyre': 'Flat Tyre', 'battery': 'Battery', 'engine': 'Engine', 'fuel': 'Fuel', 'locked': 'Lockout', 'other': 'General' };
+
+    list.innerHTML = this.state.sortedMechanics.map((m, i) => `
+      <div class="mechanic-card">
+        <div class="mechanic-card-top">
+          <div class="mechanic-info">
+            <div class="mechanic-name">${this._escapeHtml(m.name)}</div>
+            <div class="mechanic-specialty">${m.rating ? '★ ' + m.rating + ' · ' : ''}${(m.specialties || []).map(s => labels[s] || s).join(', ')}</div>
+          </div>
+          <div class="mechanic-rank">${i + 1}</div>
+        </div>
+        <div class="mechanic-stats">
+          <div class="mechanic-stat">
+            <span class="mechanic-stat-value">${m.distance}${m.isEstimate ? '*' : ''}</span>
+            <span class="mechanic-stat-label">Distance${m.isEstimate ? ' (est.)' : ''}</span>
+          </div>
+          <div class="mechanic-stat">
+            <span class="mechanic-stat-value">${m.duration}</span>
+            <span class="mechanic-stat-label">Est. arrival</span>
+          </div>
+        </div>
+        <div class="mechanic-actions">
+          <button class="mechanic-btn mechanic-btn-call" onclick="App.callMechanic('${m.phone}')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3.6 1.7C3.2 1.3 2.5 1.3 2.1 1.7L1.2 2.6C0.4 3.4 0.1 4.5 0.5 5.5 2.1 9.3 6.7 13.9 10.5 15.5c1 .4 2.1.1 2.9-.7l.9-.9c.4-.4.4-1.1 0-1.5l-2.5-2.5c-.4-.4-1-.4-1.4 0L9.5 10.8c-.2.2-.5.2-.7.1C7.1 10 6 8.9 5.1 7.2c-.1-.2-.1-.5.1-.7l.9-.9c.4-.4.4-1 0-1.4L3.6 1.7z"/></svg>
+            Call
+          </button>
+          <button class="mechanic-btn mechanic-btn-directions" onclick="App.getDirections(${m.lat},${m.lng})">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0L6 6H0l5 4-2 6 5-4 5 4-2-6 5-4h-6L8 0z"/></svg>
+            Directions
+          </button>
+        </div>
+      </div>
+    `).join('');
+  },
+
+  callMechanic(phone) {
+    if (phone) window.location.href = 'tel:' + phone.replace(/\s/g, '');
+  },
+
+  getDirections(lat, lng) {
+    const o = this.state.userLocation.lat + ',' + this.state.userLocation.lng;
+    window.open('https://www.google.com/maps/dir/?api=1&origin=' + o + '&destination=' + lat + ',' + lng + '&travelmode=driving', '_blank');
+  },
+
+  showError(title, msg) {
+    document.getElementById('error-title').textContent = title;
+    document.getElementById('error-message').textContent = msg;
+    this.showView('error');
+  },
+
+  reset() {
+    this.state.selectedIssue = null;
+    this.state.sortedMechanics = [];
+    document.querySelectorAll('.issue-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('btn-find-mechanics').disabled = true;
+    document.getElementById('extra-details').value = '';
+    this.showView('landing');
+    this.updateDevBar('Ready');
+  },
+
+  updateDevBar(text) {
+    document.getElementById('dev-status').textContent = text || 'Ready';
+  },
+
+  _escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
